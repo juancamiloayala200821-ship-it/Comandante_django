@@ -1,0 +1,56 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Solicitudes de Servicio{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-tools"></i> Solicitudes de Servicio</div>
+    <div class="page-sub">Gestión de servicios asignados a empleados</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Cliente</th><th>Empleado</th><th>Descripción</th><th>Fecha</th><th>Estado</th><th>Actualizar</th></tr></thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td>{{ r.cliente.name }}</td>
+          <td>
+            {% if user.es_admin %}
+            <form method="post" action="{% url 'solicitud_asignar' %}" style="display:flex;gap:6px">
+              {% csrf_token %}
+              <input type="hidden" name="id" value="{{ r.id }}">
+              <select name="employee_id" style="width:auto;padding:6px">
+                <option value="">Sin asignar</option>
+                {% for t in tecnicos %}<option value="{{ t.usuario.id }}" {% if r.empleado_id == t.usuario.id %}selected{% endif %}>{{ t.usuario.name }}</option>{% endfor %}
+              </select>
+              <button class="btn small" type="submit" title="Asignar"><i class="fas fa-user-check"></i></button>
+            </form>
+            {% else %}{{ r.empleado.name|default:"Sin asignar" }}{% endif %}
+          </td>
+          <td style="max-width:200px;font-size:12px">{{ r.description }}</td>
+          <td class="muted">{{ r.preferred_date|date:"Y-m-d"|default:"—" }}</td>
+          <td><span class="badge {% if r.status == 'completado' %}badge-success{% elif r.status == 'pendiente' %}badge-warning{% else %}badge-info{% endif %}">{{ r.status }}</span></td>
+          <td>
+            <form method="post" action="{% url 'solicitud_estado' %}" style="display:flex;gap:6px">
+              {% csrf_token %}
+              <input type="hidden" name="id" value="{{ r.id }}">
+              <select name="status" style="width:auto;padding:6px">
+                <option value="pendiente" {% if r.status == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                <option value="en_proceso" {% if r.status == 'en_proceso' %}selected{% endif %}>En proceso</option>
+                <option value="completado" {% if r.status == 'completado' %}selected{% endif %}>Completado</option>
+                <option value="cancelado" {% if r.status == 'cancelado' %}selected{% endif %}>Cancelado</option>
+              </select>
+              <button class="btn small" type="submit"><i class="fas fa-save"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty muted">Sin solicitudes registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Proveedor{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div><div class="page-title"><i class="fas {% if objeto %}fa-edit{% else %}fa-plus-circle{% endif %}"></i> {% if objeto %}Editar Proveedor{% else %}Nuevo Proveedor{% endif %}</div></div>
+  <a class="btn outline" href="{% url 'proveedores_lista' %}"><i class="fas fa-arrow-left"></i> Volver</a>
+</div>
+
+<div class="panel"><div class="panel-body">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-row two">
+      <div class="form-group"><label>NIT *</label>{{ form.nit }}{% for e in form.nit.errors %}<span style="color:#e74c3c;font-size:11px">{{ e }}</span>{% endfor %}</div>
+      <div class="form-group"><label>Nombre de la empresa *</label>{{ form.name }}</div>
+      <div class="form-group"><label>Nombre de contacto</label>{{ form.contact_name }}</div>
+      <div class="form-group"><label>Teléfono</label>{{ form.phone }}</div>
+      <div class="form-group"><label>Correo electrónico</label>{{ form.email }}</div>
+      <div class="form-group"><label>Dirección</label>{{ form.address }}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin:14px 0">
+      <input type="checkbox" name="is_active" id="chkActivo" style="width:auto;margin:0" {% if form.is_active.value or not objeto %}checked{% endif %}>
+      <label for="chkActivo" style="text-transform:none;letter-spacing:0;font-size:14px;margin:0;font-weight:400">Proveedor activo</label>
+    </div>
+    <div class="actions" style="margin-top:20px">
+      <button class="btn" type="submit"><i class="fas fa-save"></i> Guardar</button>
+      <a class="btn outline" href="{% url 'proveedores_lista' %}">Cancelar</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

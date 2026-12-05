@@ -1,0 +1,41 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>{% block title %}{% endblock %} | El Comandante</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
+  <script src="{% static 'js/accesibilidad.js' %}"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="auth-container">
+  <div class="auth-card {% block card_class %}{% endblock %}" id="contenido" tabindex="-1">
+    <a class="btn small outline" href="{% url 'inicio' %}" style="margin-bottom:14px"><i class="fas fa-arrow-left"></i> Volver al inicio</a>
+    <a href="{% url 'inicio' %}" title="Volver al inicio" style="text-decoration:none;display:block">
+      <div class="auth-logo">
+        <span class="auth-logo-title">⚔ EL COMANDANTE</span>
+        <span class="auth-logo-sub">{% block subtitle %}Ferretería Industrial · Chapinero, Bogotá{% endblock %}</span>
+      </div>
+    </a>
+    <div class="auth-divider"></div>
+
+    {% for m in messages %}
+      <div class="alert {{ m.tags }}">
+        <i class="fas {% if m.tags == 'error' %}fa-times-circle{% else %}fa-check-circle{% endif %}"></i> {{ m }}
+      </div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% block extra %}{% endblock %}
+<script>
+window.addEventListener('pageshow', function (e) {
+  if (e.persisted) { window.location.reload(); }
+});
+</script>
+</body>
+</html>

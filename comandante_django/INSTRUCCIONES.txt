@@ -1,0 +1,16 @@
+ARREGLO: TECNICOS
+=================
+Copia estos 5 archivos dentro de tu proyecto (la carpeta donde esta manage.py),
+respetando las carpetas, y reemplaza los que ya existen:
+
+  servicios/views.py                  (reemplazar)
+  servicios/urls.py                   (reemplazar)
+  templates/layouts/admin.html        (reemplazar)
+  templates/servicios/admin.html      (reemplazar)
+  templates/servicios/tecnicos.html   (NUEVO)
+
+Luego reinicia: python manage.py runserver
+No hace falta migrar.
+
+Uso: entra como ADMINISTRADOR -> menu izquierdo "Tecnicos"
+(o ve a /gestion/tecnicos/).

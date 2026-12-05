@@ -1,0 +1,41 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Quejas y Sugerencias{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-comment-alt"></i> Quejas y Sugerencias</div>
+    <div class="page-sub">PQRS recibidas de clientes</div>
+  </div>
+  <div class="actions"><a class="btn outline" target="_blank" href="{% url 'quejas_reporte_pdf' %}"><i class="fas fa-file-pdf"></i> PDF</a></div>
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Cliente</th><th>Producto</th><th>Tipo</th><th>Asunto</th><th>Estado</th><th>Responder</th></tr></thead>
+      <tbody>
+        {% for c in complaints %}
+        <tr>
+          <td>{{ c.cliente.name|default:"—" }}</td>
+          <td>{{ c.producto.name|default:"General" }}</td>
+          <td><span class="badge {% if c.complaint_type == 'queja' %}badge-danger{% elif c.complaint_type == 'sugerencia' %}badge-info{% else %}badge-success{% endif %}">{{ c.complaint_type }}</span></td>
+          <td>{{ c.subject }}<p class="muted" style="font-size:11px;margin-top:4px">{{ c.message }}</p></td>
+          <td><span class="badge {% if c.status == 'respondida' %}badge-success{% else %}badge-warning{% endif %}">{{ c.status }}</span></td>
+          <td>
+            <form method="post" action="{% url 'queja_responder' %}" style="display:flex;gap:6px">
+              {% csrf_token %}
+              <input type="hidden" name="id" value="{{ c.id }}">
+              <input name="answer" placeholder="Respuesta..." required style="min-width:180px">
+              <button class="btn small" type="submit"><i class="fas fa-paper-plane"></i></button>
+            </form>
+            {% if c.answer %}<p class="muted" style="font-size:11px;margin-top:4px">✅ {{ c.answer }}</p>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty muted">Sin quejas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

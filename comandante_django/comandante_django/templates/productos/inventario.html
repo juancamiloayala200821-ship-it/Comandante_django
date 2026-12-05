@@ -1,0 +1,80 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Inventario{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-warehouse"></i> Inventario</div>
+    <div class="page-sub">Movimientos de stock y niveles actuales</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-body">
+    <h3 style="margin:0 0 14px"><i class="fas fa-exchange-alt"></i> Registrar movimiento</h3>
+    <form method="post" action="{% url 'inventario_movimiento' %}" style="display:flex;flex-wrap:wrap;gap:10px">
+      {% csrf_token %}
+      <select name="product_id" required style="flex:1;min-width:220px">
+        <option value="" disabled selected>Selecciona un producto</option>
+        {% for p in products %}<option value="{{ p.id }}">{{ p.code }} - {{ p.name }}</option>{% endfor %}
+      </select>
+      <select name="movement_type" required style="width:auto">
+        <option value="entrada">Entrada</option>
+        <option value="salida">Salida</option>
+      </select>
+      <input type="number" name="quantity" placeholder="Cantidad" min="1" required style="max-width:120px">
+      <input type="text" name="description" placeholder="Descripción (opcional)" style="min-width:220px;flex:1">
+      <button class="btn" type="submit"><i class="fas fa-save"></i> Registrar</button>
+    </form>
+  </div>
+</div>
+
+{% if low_stock %}
+<div class="panel">
+  <div class="panel-body">
+    <h3 style="margin:0 0 12px;color:var(--danger)"><i class="fas fa-exclamation-triangle"></i> Stock bajo</h3>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Código</th><th>Producto</th><th>Stock</th><th>Mínimo</th></tr></thead>
+      <tbody>
+        {% for p in low_stock %}
+        <tr>
+          <td class="mono muted">{{ p.code }}</td>
+          <td style="font-weight:600">{{ p.name }}</td>
+          <td><span class="stock low">{{ p.stock }} uds</span></td>
+          <td>{{ p.min_stock }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <div class="panel-body">
+    <h3 style="margin:0 0 12px"><i class="fas fa-boxes"></i> Todos los productos</h3>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Proveedor</th><th>Precio venta</th><th>Stock</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td class="mono muted">{{ p.code }}</td>
+          <td style="font-weight:600">{{ p.name }}</td>
+          <td>{{ p.categoria.name }}</td>
+          <td>{{ p.proveedor.name }}</td>
+          <td style="color:var(--gold);font-family:'Bebas Neue';font-size:16px">${{ p.sale_price|floatformat:"0g" }}</td>
+          <td><span class="stock {% if p.stock_bajo %}low{% endif %}">{{ p.stock }} uds</span></td>
+          <td>{% if p.is_active %}<span class="badge badge-success">Activo</span>{% else %}<span class="badge badge-secondary">Inactivo</span>{% endif %}</td>
+          <td><a class="btn small outline" href="{% url 'producto_historial' p.id %}"><i class="fas fa-history"></i> Historial</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty muted">No hay productos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

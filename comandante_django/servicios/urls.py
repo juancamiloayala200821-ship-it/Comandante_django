@@ -8,6 +8,11 @@ urlpatterns = [
     path('solicitudes/calificar/', views.calificar, name='solicitud_calificar'),
     path('gestion/solicitudes/', views.gestion, name='solicitudes_gestion'),
     path('gestion/solicitudes/estado/', views.estado, name='solicitud_estado'),
+    path('gestion/solicitudes/asignar/', views.asignar, name='solicitud_asignar'),
+
+    path('gestion/tecnicos/', views.tecnicos_gestion, name='tecnicos_gestion'),
+    path('gestion/tecnicos/crear/', views.tecnico_crear, name='tecnico_crear'),
+    path('gestion/tecnicos/<int:pk>/editar/', views.tecnico_editar, name='tecnico_editar'),
 
     path('quejas/', views.quejas, name='quejas'),
     path('quejas/crear/', views.queja_crear, name='queja_crear'),

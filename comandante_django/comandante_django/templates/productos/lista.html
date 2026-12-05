@@ -1,0 +1,55 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-boxes"></i> Productos</div>
+    <div class="page-sub">Gestión de inventario y catálogo</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{% url 'producto_nuevo' %}"><i class="fas fa-plus"></i> Nuevo Producto</a>
+    <a class="btn outline" target="_blank" href="{% url 'productos_reporte_pdf' %}"><i class="fas fa-file-pdf"></i> PDF</a>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th></th><th>Código</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for p in productos %}
+        <tr>
+          <td>
+            {% if p.photo %}
+              <img src="{{ p.photo_url }}" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:6px;border:1px solid var(--border)">
+            {% else %}
+              <i class="fas fa-image" style="color:var(--muted);font-size:18px"></i>
+            {% endif %}
+          </td>
+          <td class="mono" style="color:var(--muted)">{{ p.code }}</td>
+          <td style="font-weight:600">{{ p.name }}</td>
+          <td>{{ p.categoria.name }}</td>
+          <td style="color:var(--gold);font-family:'Bebas Neue';font-size:16px">${{ p.sale_price|floatformat:"0g" }}</td>
+          <td><span class="stock {% if p.stock_bajo %}low{% endif %}">{{ p.stock }} uds</span></td>
+          <td>{% if p.is_active %}<span class="badge badge-success">Activo</span>{% else %}<span class="badge badge-secondary">Inactivo</span>{% endif %}</td>
+          <td>
+            <div class="actions">
+              <a class="btn small outline" href="{% url 'producto_historial' p.id %}"><i class="fas fa-history"></i></a>
+              <a class="btn small outline" href="{% url 'producto_editar' p.id %}"><i class="fas fa-edit"></i> Editar</a>
+              <form method="post" action="{% url 'producto_eliminar' p.id %}" onsubmit="return confirm('¿Desactivar este producto?')" style="display:inline">
+                {% csrf_token %}
+                <button class="btn small danger" type="submit"><i class="fas fa-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty muted">No se encontraron productos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+venv/
+comandante_django/venv/
+__pycache__/
+*.pyc
+.env
+*.sqlite3
+.DS_Store
+.idea/
+.vscode/

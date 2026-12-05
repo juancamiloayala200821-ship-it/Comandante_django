@@ -1,0 +1,58 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>{% block title %}Inicio{% endblock %} | Ferretería El Comandante</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
+  <script src="{% static 'js/accesibilidad.js' %}"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="public-layout">
+  <header class="topbar">
+    <a class="brand" href="{% url 'inicio' %}">⚔ EL COMANDANTE</a>
+    <nav>
+      <a href="{% url 'inicio' %}">Inicio</a>
+      <a href="{% url 'catalogo' %}">Productos</a>
+      <a href="{% url 'servicios' %}">Servicios</a>
+      <a href="{% url 'nosotros' %}">Nosotros</a>
+      <a href="{% url 'contacto' %}">Contacto</a>
+
+      {% if not user.is_authenticated %}
+        <a class="btn small" href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Ingresar</a>
+        <a class="btn small outline" href="{% url 'registro' %}">Registro</a>
+      {% else %}
+        {% if user.es_admin or user.es_empleado %}
+          <a class="btn small outline" href="{% url 'panel' %}"><i class="fas fa-user-shield"></i> Panel</a>
+        {% endif %}
+        {% if user.es_cliente %}
+          <a class="btn small outline" href="{% url 'panel_cliente' %}"><i class="fas fa-user-circle"></i> Mi Panel</a>
+          <a class="btn small outline" href="{% url 'carrito' %}"><i class="fas fa-shopping-cart"></i> Carrito</a>
+        {% endif %}
+        <a href="{% url 'perfil' %}" title="Editar mi perfil" style="font-size:13px">Hola, {{ user.name }}</a>
+        <a class="btn small" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Salir</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container" id="contenido" tabindex="-1">
+    {% for m in messages %}
+      <div class="alert {{ m.tags }}">{{ m }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>⚔ Ferretería El Comandante · Chapinero, Bogotá · Sistema de Gestión v2.0</p>
+  </footer>
+</div>
+<script>
+window.addEventListener('pageshow', function (e) {
+  if (e.persisted) { window.location.reload(); }
+});
+</script>
+</body>
+</html>

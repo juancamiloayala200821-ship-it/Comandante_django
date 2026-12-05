@@ -1,0 +1,32 @@
+{% extends 'layouts/reporte.html' %}
+{% block title %}Reporte de Ventas{% endblock %}
+{% block volver_url %}{% url 'ventas_lista' %}{% endblock %}
+{% block volver_texto %}Volver a ventas{% endblock %}
+{% block titulo %}REPORTE DE VENTAS{% endblock %}
+{% block subtitulo %}Total: <strong style="color:#fff">{{ ventas|length }}</strong> venta(s)
+  {% if f.fechaInicio %} &nbsp;·&nbsp; Desde: <strong style="color:#fff">{{ f.fechaInicio }}</strong>{% endif %}
+  {% if f.fechaFin %} &nbsp;·&nbsp; Hasta: <strong style="color:#fff">{{ f.fechaFin }}</strong>{% endif %}
+  {% if f.status %} &nbsp;·&nbsp; Estado: <strong style="color:#fff">{{ f.status }}</strong>{% endif %}{% endblock %}
+{% block contenido %}
+<table>
+  <thead><tr><th>Factura</th><th>Empleado</th><th>Cliente</th><th>Fecha</th><th>Hora</th><th>Total</th><th>Estado</th></tr></thead>
+  <tbody>
+    {% for v in ventas %}
+    <tr>
+      <td style="font-family:monospace;font-weight:700">{{ v.invoice_number }}</td>
+      <td>{{ v.empleado.name|default:"— Sistema —" }}</td>
+      <td>{{ v.cliente.name|default:"Mostrador" }}</td>
+      <td>{{ v.sale_date|date:"Y-m-d" }}</td>
+      <td>{{ v.sale_time|time:"H:i" }}</td>
+      <td style="font-weight:700;color:#1f7fb8">${{ v.total|floatformat:"0g" }}</td>
+      <td>{{ v.status }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" style="text-align:center;color:#888">No hay ventas registradas.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% if ventas %}
+<div class="total-box"><div class="label">Total general</div><div class="monto">${{ total|floatformat:"0g" }}</div></div>
+{% endif %}
+{% endblock %}

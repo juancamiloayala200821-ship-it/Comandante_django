@@ -16,7 +16,19 @@
         {% for r in requests %}
         <tr>
           <td>{{ r.cliente.name }}</td>
-          <td>{{ r.empleado.name|default:"Sin asignar" }}</td>
+          <td>
+            {% if user.es_admin %}
+            <form method="post" action="{% url 'solicitud_asignar' %}" style="display:flex;gap:6px">
+              {% csrf_token %}
+              <input type="hidden" name="id" value="{{ r.id }}">
+              <select name="employee_id" style="width:auto;padding:6px">
+                <option value="">Sin asignar</option>
+                {% for t in tecnicos %}<option value="{{ t.usuario.id }}" {% if r.empleado_id == t.usuario.id %}selected{% endif %}>{{ t.usuario.name }}</option>{% endfor %}
+              </select>
+              <button class="btn small" type="submit" title="Asignar"><i class="fas fa-user-check"></i></button>
+            </form>
+            {% else %}{{ r.empleado.name|default:"Sin asignar" }}{% endif %}
+          </td>
           <td style="max-width:200px;font-size:12px">{{ r.description }}</td>
           <td class="muted">{{ r.preferred_date|date:"Y-m-d"|default:"—" }}</td>
           <td><span class="badge {% if r.status == 'completado' %}badge-success{% elif r.status == 'pendiente' %}badge-warning{% else %}badge-info{% endif %}">{{ r.status }}</span></td>

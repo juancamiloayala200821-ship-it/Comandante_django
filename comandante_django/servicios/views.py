@@ -7,18 +7,32 @@ from django.views.decorators.http import require_POST
 
 from catalogo.models import Producto
 from usuarios.decorators import rol_requerido
-from usuarios.models import Usuario
+from usuarios.models import Rol, Usuario
+from usuarios.validaciones import validar_datos_personales
 
 from .models import PerfilEmpleado, Queja, Reembolso, SolicitudServicio
 
 ESTADOS = ['pendiente', 'en_proceso', 'completado', 'cancelado']
 
 
+def sincronizar_perfiles():
+    """Crea el perfil de técnico a todo empleado que aún no lo tenga (así siempre aparecen en la lista)."""
+    sin_perfil = Usuario.objects.filter(rol__name='employee', perfil__isnull=True)
+    PerfilEmpleado.objects.bulk_create([PerfilEmpleado(usuario=u) for u in sin_perfil])
+
+
+def tecnicos_activos():
+    """Perfiles de empleados habilitados (cuenta activa)."""
+    sincronizar_perfiles()
+    return (PerfilEmpleado.objects.select_related('usuario')
+            .filter(usuario__rol__name='employee', usuario__is_active=True).order_by('usuario__name'))
+
+
 # ---------------- cliente ----------------
 @rol_requerido('client')
 def solicitudes(request):
     return render(request, 'servicios/cliente.html', {
-        'tecnicos': PerfilEmpleado.objects.select_related('usuario'),
+        'tecnicos': tecnicos_activos(),
         'solicitudes': SolicitudServicio.objects.filter(cliente=request.user).select_related('empleado'),
     })
 
@@ -74,7 +88,92 @@ def calificar(request):
 def gestion(request):
     return render(request, 'servicios/admin.html', {
         'requests': SolicitudServicio.objects.select_related('cliente', 'empleado'),
+        'tecnicos': tecnicos_activos(),
     })
+
+
+@rol_requerido('admin')
+@require_POST
+def asignar(request):
+    """El administrador asigna (o quita) el técnico de una solicitud."""
+    emp_id = request.POST.get('employee_id')
+    empleado = None
+    if emp_id:
+        empleado = Usuario.objects.filter(pk=emp_id, rol__name='employee', is_active=True).first()
+        if not empleado:
+            messages.error(request, 'Técnico no válido.')
+            return redirect('solicitudes_gestion')
+    SolicitudServicio.objects.filter(pk=request.POST.get('id')).update(empleado=empleado)
+    messages.success(request, 'Técnico asignado.' if empleado else 'Se quitó el técnico asignado.')
+    return redirect('solicitudes_gestion')
+
+
+# ---------------- técnicos (solo administrador) ----------------
+@rol_requerido('admin')
+def tecnicos_gestion(request):
+    sincronizar_perfiles()
+    return render(request, 'servicios/tecnicos.html', {
+        'tecnicos': PerfilEmpleado.objects.select_related('usuario').filter(usuario__rol__name='employee')
+                    .order_by('usuario__name'),
+        'candidatos': Usuario.objects.filter(rol__name='client', is_active=True).order_by('name'),
+    })
+
+
+def _num(valor, defecto=0):
+    try:
+        return max(int(valor), 0)
+    except (TypeError, ValueError):
+        return defecto
+
+
+def _aplicar_datos_perfil(perfil, p):
+    perfil.specialty = p.get('specialty', '').strip() or None
+    perfil.personal_description = p.get('personal_description', '').strip() or None
+    perfil.experience_years = _num(p.get('experience_years'))
+    perfil.is_available = p.get('is_available') == 'on'
+    perfil.save()
+
+
+@rol_requerido('admin')
+@require_POST
+def tecnico_crear(request):
+    """Crea un técnico nuevo (usuario + perfil) o convierte a empleado a un usuario existente."""
+    p = request.POST
+    rol, _ = Rol.objects.get_or_create(name='employee', defaults={'display_name': 'Empleado'})
+
+    if p.get('usuario_existente'):                       # convertir una cuenta que ya existe
+        usuario = Usuario.objects.filter(pk=p['usuario_existente'], rol__name='client').first()
+        if not usuario:
+            messages.error(request, 'Usuario no válido.')
+            return redirect('tecnicos_gestion')
+        usuario.rol = rol
+        usuario.save(update_fields=['rol', 'updated_at'])
+    else:                                                # crear una cuenta nueva
+        datos, error = validar_datos_personales(p)
+        password = p.get('password', '').strip()
+        if not error and len(password) < 8:
+            error = 'La contraseña debe tener mínimo 8 caracteres.'
+        if error:
+            messages.error(request, error)
+            return redirect('tecnicos_gestion')
+        usuario = Usuario.objects.create_user(password=password, rol=rol, **datos)
+
+    perfil, _ = PerfilEmpleado.objects.get_or_create(usuario=usuario)
+    _aplicar_datos_perfil(perfil, p)
+    messages.success(request, f'{usuario.name} ya es técnico y aparece en el listado de servicios.')
+    return redirect('tecnicos_gestion')
+
+
+@rol_requerido('admin')
+@require_POST
+def tecnico_editar(request, pk):
+    perfil = PerfilEmpleado.objects.filter(pk=pk, usuario__rol__name='employee').first()
+    if not perfil:
+        messages.error(request, 'Técnico no encontrado.')
+    else:
+        _aplicar_datos_perfil(perfil, request.POST)
+        messages.success(request, f'Datos de {perfil.usuario.name} actualizados.')
+    return redirect('tecnicos_gestion')
 
 
 @rol_requerido('admin', 'employee')

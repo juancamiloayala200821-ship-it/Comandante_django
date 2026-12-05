@@ -1,0 +1,49 @@
+{% extends 'layouts/public.html' %}
+{% block title %}Mi Carrito{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-shopping-cart"></i> Mi Carrito</div>
+    <div class="page-sub">Productos seleccionados para compra</div>
+  </div>
+  <a class="btn outline" href="{% url 'catalogo' %}"><i class="fas fa-store"></i> Seguir comprando</a>
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unit.</th><th>Subtotal</th><th></th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td style="font-weight:600">{{ item.producto.name }}</td>
+          <td>{{ item.quantity }}</td>
+          <td style="color:var(--gold)">${{ item.unit_price|floatformat:"0g" }}</td>
+          <td style="color:var(--gold);font-family:'Bebas Neue';font-size:16px">${{ item.subtotal|floatformat:"0g" }}</td>
+          <td>
+            <form method="post" action="{% url 'carrito_eliminar' %}">
+              {% csrf_token %}
+              <input type="hidden" name="item_id" value="{{ item.id }}">
+              <button class="btn small danger" type="submit"><i class="fas fa-trash"></i> Quitar</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty muted">Tu carrito está vacío.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if items %}
+  <div class="panel-body" style="border-top:1px solid var(--border);text-align:right;padding-top:16px">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Total a pagar</div>
+    <div style="font-family:'Bebas Neue';font-size:36px;color:var(--gold)">${{ total|floatformat:"0g" }}</div>
+    <form method="post" action="{% url 'carrito_comprar' %}" style="margin-top:14px">
+      {% csrf_token %}
+      <button class="btn" style="padding:12px 32px" type="submit"><i class="fas fa-credit-card"></i> Finalizar Compra</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

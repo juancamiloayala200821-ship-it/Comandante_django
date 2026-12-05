@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Reporte{% endblock %} · Ferretería El Comandante</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body{background:white;color:#111;padding:30px;max-width:1000px;margin:0 auto;font-family:Arial,sans-serif}
+    .rep-header{background:#0f3e5c;color:#8fd0f2;padding:20px 24px;border-radius:8px;margin-bottom:24px}
+    .rep-header h1{font-size:24px;letter-spacing:2px;margin:0}
+    .rep-header p{color:#aaa;font-size:13px;margin-top:6px}
+    table{width:100%;border-collapse:collapse;margin-bottom:20px}
+    th{background:#8fd0f2;color:#0f3e5c;padding:10px 12px;text-align:left;font-size:12px;letter-spacing:1px}
+    td{padding:9px 12px;border-bottom:1px solid #eee;font-size:12px}
+    .total-box{background:#0f3e5c;color:#8fd0f2;padding:20px;border-radius:8px;text-align:right}
+    .total-box .label{font-size:12px;color:#888;text-transform:uppercase;letter-spacing:1px}
+    .total-box .monto{font-size:32px;font-weight:900}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:8px;background:#8fd0f2;color:#0f3e5c;text-decoration:none;font-weight:700;font-size:13px;border:none;cursor:pointer}
+    .btn.outline{background:transparent;border:1px solid #ccc;color:#333}
+    @media print{.no-print{display:none}}
+  </style>
+</head>
+<body onload="window.print()">
+
+<div class="no-print" style="margin-bottom:20px;display:flex;gap:10px">
+  <button class="btn" onclick="window.print()"><i class="fas fa-file-pdf"></i> Descargar PDF / Imprimir</button>
+  <a class="btn outline" href="{% block volver_url %}#{% endblock %}">← {% block volver_texto %}Volver{% endblock %}</a>
+</div>
+
+<div class="rep-header">
+  <h1>⚔ {% block titulo %}REPORTE{% endblock %}</h1>
+  <p>{% block subtitulo %}{% endblock %}</p>
+</div>
+
+{% block contenido %}{% endblock %}
+
+<p style="text-align:center;font-size:11px;color:#aaa;margin-top:30px">
+  Ferretería El Comandante · Reporte generado el {% now "d/m/Y H:i" %}
+</p>
+</body>
+</html>

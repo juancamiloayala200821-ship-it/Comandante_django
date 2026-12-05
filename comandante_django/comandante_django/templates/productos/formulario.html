@@ -1,0 +1,81 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Producto{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas {% if objeto %}fa-edit{% else %}fa-plus-circle{% endif %}"></i> {% if objeto %}Editar Producto{% else %}Nuevo Producto{% endif %}</div>
+    <div class="page-sub">{% if objeto %}{{ objeto.name }}{% else %}Completa los datos del nuevo producto{% endif %}</div>
+  </div>
+  <a class="btn outline" href="{% url 'productos_lista' %}"><i class="fas fa-arrow-left"></i> Volver</a>
+</div>
+
+<div class="panel"><div class="panel-body">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="alert error"><i class="fas fa-exclamation-circle"></i> Revisa los campos marcados.</div>
+    {% endif %}
+
+    <div class="form-row two">
+      <div class="form-group"><label>Código * <span class="muted" style="font-size:10px">(único)</span></label>{{ form.code }}{% for e in form.code.errors %}<span style="color:#e74c3c;font-size:11px">{{ e }}</span>{% endfor %}</div>
+      <div class="form-group"><label>Nombre del producto *</label>{{ form.name }}{% for e in form.name.errors %}<span style="color:#e74c3c;font-size:11px">{{ e }}</span>{% endfor %}</div>
+      <div class="form-group"><label>Categoría *</label>{{ form.categoria }}{% for e in form.categoria.errors %}<span style="color:#e74c3c;font-size:11px">{{ e }}</span>{% endfor %}</div>
+      <div class="form-group"><label>Proveedor *</label>{{ form.proveedor }}{% for e in form.proveedor.errors %}<span style="color:#e74c3c;font-size:11px">{{ e }}</span>{% endfor %}</div>
+      <div class="form-group"><label>Precio de compra (COP) *</label>{{ form.purchase_price }}{% for e in form.purchase_price.errors %}<span style="color:#e74c3c;font-size:11px">{{ e }}</span>{% endfor %}</div>
+      <div class="form-group"><label>Precio de venta (COP) *</label>{{ form.sale_price }}{% for e in form.sale_price.errors %}<span style="color:#e74c3c;font-size:11px">{{ e }}</span>{% endfor %}</div>
+      <div class="form-group"><label>Stock actual *</label>{{ form.stock }}{% for e in form.stock.errors %}<span style="color:#e74c3c;font-size:11px">{{ e }}</span>{% endfor %}</div>
+      <div class="form-group"><label>Stock mínimo (alerta)</label>{{ form.min_stock }}</div>
+      <div class="form-group"><label>Colores disponibles</label>{{ form.colors_available }}</div>
+      <div class="form-group"><label>Materiales</label>{{ form.materials }}</div>
+    </div>
+
+    <div class="form-group" style="margin-top:10px">
+      <label>📷 Imagen del producto (JPG, PNG, WEBP, GIF — máx. 5MB)</label>
+      <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+        <div id="previewWrap" style="{% if not objeto or not objeto.photo %}display:none;{% endif %}text-align:center">
+          <img id="previewImg" {% if objeto and objeto.photo %}src="{{ objeto.photo_url }}"{% endif %}
+               style="width:100px;height:100px;object-fit:cover;border-radius:var(--radius);border:2px solid var(--border)">
+          <p class="muted" style="font-size:10px;margin-top:4px">{% if objeto and objeto.photo %}Foto actual{% else %}Vista previa{% endif %}</p>
+        </div>
+        <div style="flex:1">
+          <label for="photoInput" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:10px 16px;background:var(--bg-card);border:2px dashed var(--border);border-radius:var(--radius);color:var(--muted);text-transform:none;letter-spacing:0;font-size:14px;font-weight:400">
+            <i class="fas fa-camera" style="font-size:20px;color:var(--gold)"></i>
+            <span><strong style="color:var(--text)">Seleccionar imagen</strong><br><small class="muted">Haz clic aquí</small></span>
+          </label>
+          <input type="file" name="photoFile" id="photoInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none" onchange="previewFoto(this)">
+          <p id="fotoNombre" class="muted" style="font-size:11px;margin-top:6px">{% if objeto and objeto.photo %}Foto actual guardada{% else %}Ningún archivo seleccionado{% endif %}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top:10px"><label>Descripción corta</label>{{ form.short_description }}</div>
+    <div class="form-group"><label>Descripción detallada</label>{{ form.description }}</div>
+    <div class="form-group"><label>¿Para qué sirve?</label>{{ form.usage_description }}</div>
+
+    <div style="display:flex;align-items:center;gap:10px;margin:14px 0">
+      <input type="checkbox" name="is_active" id="chkActivo" style="width:auto;margin:0" {% if form.is_active.value or not objeto %}checked{% endif %}>
+      <label for="chkActivo" style="text-transform:none;letter-spacing:0;font-size:14px;margin:0;font-weight:400">Producto activo (visible en catálogo)</label>
+    </div>
+
+    <div class="actions" style="margin-top:20px">
+      <button class="btn" type="submit"><i class="fas fa-save"></i> {% if objeto %}Actualizar{% else %}Guardar{% endif %} Producto</button>
+      <a class="btn outline" href="{% url 'productos_lista' %}">Cancelar</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}
+{% block extra %}
+<script>
+function previewFoto(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  document.getElementById('fotoNombre').textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('previewImg').src = e.target.result;
+    document.getElementById('previewWrap').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+</script>
+{% endblock %}

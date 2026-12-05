@@ -1,0 +1,77 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Técnicos{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-hard-hat"></i> Técnicos</div>
+    <div class="page-sub">Los técnicos son los usuarios con rol Empleado · {{ tecnicos|length }} registrado(s)</div>
+  </div>
+</div>
+
+<div class="grid two" style="gap:22px;margin-bottom:22px">
+  <div class="panel">
+    <div class="panel-header"><span class="card-title"><i class="fas fa-user-plus"></i> Añadir técnico nuevo</span></div>
+    <div class="panel-body">
+      <form method="post" action="{% url 'tecnico_crear' %}">
+        {% csrf_token %}
+        <div class="form-row two">
+          <div class="form-group"><label>Nombre completo *</label><input name="name" required oninput="this.value=this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]/g,'')"></div>
+          <div class="form-group"><label>Correo *</label><input type="email" name="email" required></div>
+          <div class="form-group"><label>Documento * <small class="muted">(6 a 10 dígitos)</small></label><input name="document" required inputmode="numeric" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+          <div class="form-group"><label>Teléfono * <small class="muted">(10 dígitos)</small></label><input name="phone" required inputmode="numeric" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+          <div class="form-group"><label>Fecha de nacimiento *</label><input type="date" name="birth_date" required></div>
+          <div class="form-group"><label>Contraseña *</label><input type="password" name="password" minlength="8" required autocomplete="new-password"></div>
+          <div class="form-group"><label>Especialidad</label><input name="specialty" placeholder="Plomería, electricidad..."></div>
+          <div class="form-group"><label>Años de experiencia</label><input type="number" name="experience_years" min="0" value="0"></div>
+        </div>
+        <div class="form-group"><label>Descripción</label><textarea name="personal_description"></textarea></div>
+        <label style="text-transform:none;letter-spacing:0;font-size:14px"><input type="checkbox" name="is_available" checked style="width:auto"> Disponible</label>
+        <button class="btn full" type="submit" style="margin-top:12px"><i class="fas fa-save"></i> Crear técnico</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><span class="card-title"><i class="fas fa-user-check"></i> Convertir un cliente en técnico</span></div>
+    <div class="panel-body">
+      <form method="post" action="{% url 'tecnico_crear' %}">
+        {% csrf_token %}
+        <div class="form-group"><label>Cliente</label>
+          <select name="usuario_existente" required>
+            <option value="">Selecciona...</option>
+            {% for c in candidatos %}<option value="{{ c.id }}">{{ c.name }} · {{ c.email }}</option>{% endfor %}
+          </select></div>
+        <div class="form-group"><label>Especialidad</label><input name="specialty"></div>
+        <div class="form-group"><label>Años de experiencia</label><input type="number" name="experience_years" min="0" value="0"></div>
+        <label style="text-transform:none;letter-spacing:0;font-size:14px"><input type="checkbox" name="is_available" checked style="width:auto"> Disponible</label>
+        <button class="btn full" type="submit" style="margin-top:12px"><i class="fas fa-exchange-alt"></i> Convertir en técnico</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Técnico</th><th>Especialidad</th><th>Años</th><th>⭐</th><th>Cuenta</th><th>Disponible</th><th>Guardar</th></tr></thead>
+      <tbody>
+        {% for t in tecnicos %}
+        <tr>
+          <td style="font-weight:600">
+            <form id="f{{ t.id }}" method="post" action="{% url 'tecnico_editar' t.id %}">{% csrf_token %}</form>
+            {{ t.usuario.name }}<div class="muted" style="font-size:11px">{{ t.usuario.email }}</div></td>
+          <td><input form="f{{ t.id }}" name="specialty" value="{{ t.specialty|default:'' }}"></td>
+          <td><input form="f{{ t.id }}" type="number" name="experience_years" min="0" value="{{ t.experience_years }}" style="width:70px"></td>
+          <td class="muted">{{ t.stars }}</td>
+          <td>{% if t.usuario.is_active %}<span class="badge badge-success">Habilitada</span>{% else %}<span class="badge badge-danger">Deshabilitada</span>{% endif %}</td>
+          <td><input form="f{{ t.id }}" type="checkbox" name="is_available" style="width:auto" {% if t.is_available %}checked{% endif %}></td>
+          <td><button form="f{{ t.id }}" class="btn small" type="submit"><i class="fas fa-save"></i></button></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty muted">Aún no hay técnicos. Añade el primero arriba.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Reembolsos{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-undo"></i> Reembolsos</div>
+    <div class="page-sub">Gestión de devoluciones y reembolsos</div>
+  </div>
+  <div class="actions"><a class="btn outline" target="_blank" href="{% url 'reembolsos_reporte_pdf' %}"><i class="fas fa-file-pdf"></i> PDF</a></div>
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Cliente</th><th>Producto</th><th>Motivo</th><th>Condición</th><th>Estado</th><th>Resolver</th></tr></thead>
+      <tbody>
+        {% for r in refunds %}
+        <tr>
+          <td>{{ r.cliente.name|default:"—" }}</td>
+          <td>{{ r.producto.name }}</td>
+          <td style="max-width:200px;font-size:12px">{{ r.reason }}</td>
+          <td><span class="badge badge-warning">{{ r.product_condition }}</span></td>
+          <td><span class="badge {% if r.status == 'aprobado' %}badge-success{% elif r.status == 'pendiente' %}badge-warning{% else %}badge-danger{% endif %}">{{ r.status }}</span></td>
+          <td>
+            <form method="post" action="{% url 'reembolso_resolver' %}" style="display:flex;gap:6px">
+              {% csrf_token %}
+              <input type="hidden" name="id" value="{{ r.id }}">
+              <select name="status" style="width:auto;padding:6px">
+                <option value="aprobado">Aprobar</option>
+                <option value="rechazado">Rechazar</option>
+              </select>
+              <input name="answer" placeholder="Respuesta" style="min-width:140px">
+              <button class="btn small" type="submit"><i class="fas fa-check"></i></button>
+            </form>
+            {% if r.answer %}<p class="muted" style="font-size:11px;margin-top:4px">💬 {{ r.answer }}</p>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty muted">Sin reembolsos pendientes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

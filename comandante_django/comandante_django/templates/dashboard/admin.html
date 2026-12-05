@@ -1,0 +1,120 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Panel{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title">⚔ Panel de Control</div>
+    <div class="page-sub">Bienvenido, {{ user.name }}</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{% url 'venta_nueva' %}"><i class="fas fa-plus"></i> Nueva Venta</a>
+    <a class="btn outline" href="{% url 'productos_lista' %}"><i class="fas fa-list"></i> Ver Productos</a>
+  </div>
+</div>
+
+{% if total_stock_bajo %}
+<div class="alert warning" style="margin-bottom:20px">
+  <i class="fas fa-exclamation-triangle"></i>
+  <strong>{{ total_stock_bajo }} producto(s)</strong> con stock bajo ·
+  <a href="{% url 'inventario' %}" style="color:var(--warning);text-decoration:underline">Ver inventario</a>
+</div>
+{% endif %}
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon gold"><i class="fas fa-boxes"></i></div>
+    <div><div class="stat-value">{{ total_productos }}</div><div class="stat-label">Productos activos</div></div>
+  </div>
+  {% if user.es_admin %}
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fas fa-shopping-cart"></i></div>
+    <div>
+      <div class="stat-value">${{ total_ventas_mes|floatformat:"0g" }}</div>
+      <div class="stat-label">{{ cantidad_ventas_mes }} ventas este mes</div>
+    </div>
+  </div>
+  {% endif %}
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="fas fa-exclamation-circle"></i></div>
+    <div><div class="stat-value">{{ total_stock_bajo }}</div><div class="stat-label">Stock bajo</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+    <div><div class="stat-value">{{ total_clientes }}</div><div class="stat-label">Clientes</div></div>
+  </div>
+</div>
+
+{% if user.es_admin %}
+<div class="panel" style="margin-bottom:22px">
+  <div class="panel-header"><span class="card-title">📈 Ventas de los últimos 30 días</span></div>
+  <div class="panel-body">
+    <div style="position:relative;height:280px"><canvas id="graficaVentas"></canvas></div>
+    <p id="graficaError" class="muted" style="display:none;font-size:12px">No se pudo cargar la gráfica (revisa la conexión a internet).</p>
+  </div>
+</div>
+{{ grafica_ventas|json_script:"datosVentas" }}
+{% endif %}
+
+<div class="grid two" style="gap:20px;margin-bottom:22px">
+  {% if user.es_admin %}
+  <div class="panel">
+    <div class="panel-header"><span class="card-title">🏆 Más Vendidos</span></div>
+    <div class="panel-body">
+      {% for p in top_productos %}
+      <div class="between" style="padding:7px 0;border-bottom:1px solid var(--border)">
+        <span>{{ p.producto__name }}</span>
+        <span style="color:var(--gold);font-weight:700">{{ p.unidades }} uds</span>
+      </div>
+      {% empty %}
+      <p class="muted empty">Sin ventas registradas aún.</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="panel">
+    <div class="panel-header"><span class="card-title">⚠ Stock Bajo</span></div>
+    <div class="panel-body">
+      {% for p in stock_bajo %}
+      <div class="between" style="padding:7px 0;border-bottom:1px solid var(--border)">
+        <span>{{ p.name }}</span>
+        <span class="stock low">{{ p.stock }} / {{ p.min_stock }}</span>
+      </div>
+      {% empty %}
+      <p class="muted" style="padding:10px 0">✅ Todo en orden.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra %}
+{% if user.es_admin %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (typeof Chart === 'undefined') { document.getElementById('graficaError').style.display = 'block'; return; }
+  const d = JSON.parse(document.getElementById('datosVentas').textContent);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const grafica = new Chart(document.getElementById('graficaVentas'), {
+    type: 'bar',
+    data: { labels: d.etiquetas, datasets: [{ label: 'Ventas ($)', data: d.valores,
+            backgroundColor: 'rgba(143,208,242,.85)', borderColor: '#1f7fb8', borderWidth: 1, borderRadius: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false },
+                 tooltip: { callbacks: { label: c => ' $' + Math.round(c.parsed.y).toLocaleString('es-CO') } } },
+      scales: { x: { ticks: {}, grid: {} },
+                y: { beginAtZero: true, ticks: { callback: v => '$' + v.toLocaleString('es-CO') }, grid: {} } } }
+  });
+  function colores() {                       // toma los colores del tema (claro, oscuro, contraste...)
+    const o = grafica.options.scales;
+    o.x.ticks.color = o.y.ticks.color = css('--muted');
+    o.x.grid.color = o.y.grid.color = css('--border');
+    grafica.data.datasets[0].borderColor = css('--gold');
+    grafica.update('none');
+  }
+  colores();
+  window.addEventListener('a11y:cambio', colores);
+})();
+</script>
+{% endif %}
+{% endblock %}

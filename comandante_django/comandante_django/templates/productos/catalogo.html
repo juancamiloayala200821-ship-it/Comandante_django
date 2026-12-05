@@ -1,0 +1,21 @@
+{% extends 'layouts/public.html' %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+<h1 style="font-family:'Bebas Neue';font-size:32px;color:var(--gold);margin-bottom:6px"><i class="fas fa-boxes"></i> Nuestros Productos</h1>
+<p class="muted" style="margin-bottom:24px">Consulta el catálogo completo y su disponibilidad.</p>
+
+<div class="grid-cards">
+  {% for p in productos %}
+  <a class="prod-card" style="text-decoration:none;color:inherit" href="{% url 'producto_detalle' p.id %}">
+    <div class="prod-img">{% if p.photo %}<img src="{{ p.photo_url }}" alt="{{ p.name }}">{% else %}🔧{% endif %}</div>
+    <div class="prod-body">
+      <div class="prod-name">{{ p.name }}</div>
+      <div class="prod-price">${{ p.sale_price|floatformat:"0g" }}</div>
+      <div class="prod-stock"><span class="stock {% if p.stock_bajo %}low{% endif %}">Stock: {{ p.stock }}</span></div>
+    </div>
+  </a>
+  {% empty %}
+  <p class="muted empty">No hay productos disponibles.</p>
+  {% endfor %}
+</div>
+{% endblock %}
