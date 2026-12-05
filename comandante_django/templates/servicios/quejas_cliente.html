@@ -1,0 +1,67 @@
+{% extends 'layouts/public.html' %}
+{% block title %}Quejas y Sugerencias{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-comment-dots"></i> Quejas y Sugerencias</div>
+    <div class="page-sub">Cuéntanos tu experiencia</div>
+  </div>
+</div>
+
+<div class="grid two" style="gap:22px">
+  <div class="panel">
+    <div class="panel-header"><span class="card-title">✉ Nueva PQRS</span></div>
+    <div class="panel-body">
+      <form method="post" action="{% url 'queja_crear' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Tipo</label>
+          <select name="complaint_type">
+            <option value="queja">😡 Queja</option>
+            <option value="sugerencia">💡 Sugerencia</option>
+            <option value="felicitacion">🌟 Felicitación</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Producto relacionado <small class="muted">(opcional)</small></label>
+          <select name="product_id">
+            <option value="">— Sin producto específico —</option>
+            {% for p in products %}<option value="{{ p.id }}">{{ p.name }} ({{ p.code }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label>Asunto *</label><input name="subject" required placeholder="Ej: Problema con mi pedido"></div>
+        <div class="form-group"><label>Descripción *</label><textarea name="message" required placeholder="Cuéntanos con detalle..."></textarea></div>
+        <button class="btn full" type="submit"><i class="fas fa-paper-plane"></i> Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><span class="card-title">📋 Mis PQRS</span></div>
+    <div class="panel-body">
+      {% for c in complaints %}
+      <div style="padding:12px 0;border-bottom:1px solid var(--border)">
+        <div class="between" style="margin-bottom:6px">
+          <span style="font-weight:700">{{ c.subject }}</span>
+          <span class="badge {% if c.status == 'respondida' %}badge-success{% else %}badge-warning{% endif %}">{{ c.status }}</span>
+        </div>
+        {% if c.producto %}
+          <div style="font-size:11px;color:var(--gold);margin-bottom:5px"><i class="fas fa-box"></i> Producto: <strong>{{ c.producto.name }}</strong></div>
+        {% else %}
+          <div style="font-size:11px;color:var(--muted);margin-bottom:5px"><i class="fas fa-store"></i> Queja general (sin producto específico)</div>
+        {% endif %}
+        <p style="font-size:12px;color:var(--muted)">{{ c.message }}</p>
+        {% if c.answer %}
+        <div style="background:rgba(143,208,242,.25);border-left:3px solid var(--gold);padding:10px 12px;margin-top:8px;border-radius:0 var(--radius) var(--radius) 0">
+          <p style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:4px"><i class="fas fa-reply"></i> Respuesta del equipo:</p>
+          <p style="font-size:12px">{{ c.answer }}</p>
+        </div>
+        {% endif %}
+      </div>
+      {% empty %}
+      <p class="muted empty">Aún no has enviado ninguna queja o sugerencia.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

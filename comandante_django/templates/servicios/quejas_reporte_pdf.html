@@ -1,0 +1,25 @@
+{% extends 'layouts/reporte.html' %}
+{% block title %}Reporte de Quejas{% endblock %}
+{% block volver_url %}{% url 'quejas_gestion' %}{% endblock %}
+{% block volver_texto %}Volver a quejas{% endblock %}
+{% block titulo %}REPORTE DE QUEJAS Y SUGERENCIAS{% endblock %}
+{% block subtitulo %}PQRS recibidas de clientes &nbsp;·&nbsp; Total: <strong style="color:#fff">{{ complaints|length }}</strong> registro(s){% endblock %}
+{% block contenido %}
+<table>
+  <thead><tr><th>Cliente</th><th>Producto</th><th>Tipo</th><th>Asunto</th><th>Estado</th><th>Respuesta</th></tr></thead>
+  <tbody>
+    {% for c in complaints %}
+    <tr>
+      <td>{{ c.cliente.name|default:"—" }}</td>
+      <td>{{ c.producto.name|default:"General" }}</td>
+      <td>{{ c.complaint_type }}</td>
+      <td>{{ c.subject }}</td>
+      <td>{{ c.status }}</td>
+      <td>{{ c.answer|default:"—" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" style="text-align:center;color:#888">No hay quejas registradas.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

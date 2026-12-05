@@ -1,0 +1,78 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>{% block title %}Panel{% endblock %} | Ferretería El Comandante</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
+  <script src="{% static 'js/accesibilidad.js' %}"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <a href="{% url 'panel' %}" title="Volver al panel" style="text-decoration:none;color:inherit;display:block">
+        <span class="logo-title">⚔ El Comandante</span>
+        <span class="logo-sub">Sistema de Gestión</span>
+      </a>
+    </div>
+    <div class="sidebar-user">
+      <div class="s-avatar">{{ user.name|slice:":1"|upper }}</div>
+      <div>
+        <div class="s-uname">{{ user.name }}</div>
+        <div class="s-urol">{{ user.rol.display_name }}</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      {% if user.es_admin %}
+        <div class="nav-section">Principal</div>
+        <a href="{% url 'panel' %}" class="nav-item"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <div class="nav-section">Gestión</div>
+        <a href="{% url 'productos_lista' %}" class="nav-item"><i class="fas fa-boxes"></i> Productos</a>
+        <a href="{% url 'inventario' %}" class="nav-item"><i class="fas fa-warehouse"></i> Inventario</a>
+        <a href="{% url 'categorias_lista' %}" class="nav-item"><i class="fas fa-tags"></i> Categorías</a>
+        <a href="{% url 'proveedores_lista' %}" class="nav-item"><i class="fas fa-truck"></i> Proveedores</a>
+        <a href="{% url 'usuarios_lista' %}" class="nav-item"><i class="fas fa-users"></i> Usuarios</a>
+        <a href="{% url 'ventas_lista' %}" class="nav-item"><i class="fas fa-shopping-cart"></i> Ventas</a>
+        <a href="{% url 'solicitudes_gestion' %}" class="nav-item"><i class="fas fa-tools"></i> Servicios</a>
+        <div class="nav-section">Atención</div>
+        <a href="{% url 'reembolsos_gestion' %}" class="nav-item"><i class="fas fa-undo"></i> Reembolsos</a>
+        <a href="{% url 'quejas_gestion' %}" class="nav-item"><i class="fas fa-comment-alt"></i> Quejas / PQRS</a>
+      {% elif user.es_empleado %}
+        <div class="nav-section">Mi Panel</div>
+        <a href="{% url 'panel' %}" class="nav-item"><i class="fas fa-tachometer-alt"></i> Panel</a>
+        <a href="{% url 'productos_lista' %}" class="nav-item"><i class="fas fa-boxes"></i> Productos</a>
+        <a href="{% url 'inventario' %}" class="nav-item"><i class="fas fa-warehouse"></i> Inventario</a>
+        <a href="{% url 'venta_nueva' %}" class="nav-item"><i class="fas fa-cash-register"></i> Nueva Venta</a>
+        <a href="{% url 'ventas_lista' %}" class="nav-item"><i class="fas fa-shopping-cart"></i> Mis Ventas</a>
+        <a href="{% url 'reporte_dia' %}" target="_blank" class="nav-item"><i class="fas fa-file-download"></i> Reporte del Día</a>
+        <a href="{% url 'solicitudes_gestion' %}" class="nav-item"><i class="fas fa-tools"></i> Servicios asignados</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{% url 'perfil' %}" class="nav-item"><i class="fas fa-user-edit"></i> Mi perfil</a>
+      <a href="{% url 'inicio' %}" class="nav-item"><i class="fas fa-home"></i> Ir al sitio</a>
+      <a href="{% url 'logout' %}" class="nav-item logout"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content" id="contenido" tabindex="-1">
+    {% for m in messages %}
+      <div class="alert {{ m.tags }}">
+        <i class="fas {% if m.tags == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %}"></i> {{ m }}
+      </div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% block extra %}{% endblock %}
+<script>
+window.addEventListener('pageshow', function (e) {
+  if (e.persisted) { window.location.reload(); }
+});
+</script>
+</body>
+</html>

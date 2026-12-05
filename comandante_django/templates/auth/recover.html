@@ -1,0 +1,49 @@
+{% extends 'layouts/auth.html' %}
+{% block title %}Recuperar Contraseña{% endblock %}
+{% block subtitle %}Recuperar contraseña{% endblock %}
+{% block content %}
+<div class="panel">
+  {% if paso == 1 %}
+    <h1><i class="fas fa-envelope" style="color:var(--gold);margin-right:8px"></i>ENVIAR CÓDIGO</h1>
+    <p class="muted" style="margin-bottom:18px;font-size:13px">Ingresa tu correo y te enviaremos un código de 6 dígitos.</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="paso" value="1">
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" name="email" required placeholder="tu@correo.com" autofocus>
+      </div>
+      <button type="submit" class="btn full"><i class="fas fa-paper-plane"></i> Enviar Código</button>
+    </form>
+  {% else %}
+    <h1><i class="fas fa-key" style="color:var(--gold);margin-right:8px"></i>NUEVA CONTRASEÑA</h1>
+    <p class="muted" style="margin-bottom:18px;font-size:13px">Escribe el código de 6 dígitos que enviamos a tu correo (revisa también la carpeta de spam). Vence en 15 minutos.</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="paso" value="2">
+      <input type="hidden" name="email" value="{{ email }}">
+      <div class="form-group">
+        <label>Código de verificación (6 dígitos)</label>
+        <input type="text" name="code" required maxlength="6" minlength="6" placeholder="000000"
+               style="letter-spacing:6px;font-size:22px;text-align:center"
+               oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+      </div>
+      <div class="form-group">
+        <label>Nueva contraseña (mínimo 8 caracteres)</label>
+        <input type="password" name="password" required minlength="8" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label>Confirmar nueva contraseña</label>
+        <input type="password" name="password_confirm" required minlength="8" placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn full"><i class="fas fa-lock"></i> Cambiar Contraseña</button>
+    </form>
+    <p class="muted" style="margin-top:14px;text-align:center;font-size:12px">
+      ¿No recibiste el código? <a href="{% url 'recuperar' %}" style="color:var(--gold)">Volver a intentar</a>
+    </p>
+  {% endif %}
+  <p class="muted" style="margin-top:16px;text-align:center;font-size:12px">
+    <a href="{% url 'login' %}" style="color:var(--gold)">← Volver al inicio de sesión</a>
+  </p>
+</div>
+{% endblock %}

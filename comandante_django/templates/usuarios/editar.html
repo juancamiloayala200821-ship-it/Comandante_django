@@ -1,0 +1,43 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Editar usuario{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-user-edit"></i> Editar usuario</div>
+    <div class="page-sub">{{ objeto.name }} · {{ objeto.email }}</div>
+  </div>
+  <a class="btn outline" href="{% url 'usuarios_lista' %}"><i class="fas fa-arrow-left"></i> Volver</a>
+</div>
+
+<div class="panel"><div class="panel-body">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-row two">
+      <div class="form-group"><label>Nombre completo *</label>
+        <input type="text" name="name" value="{{ v.name }}" required oninput="this.value=this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]/g,'')"></div>
+      <div class="form-group"><label>Correo electrónico *</label><input type="email" name="email" value="{{ v.email }}" required></div>
+      <div class="form-group"><label>Documento * <small class="muted">(6 a 10 dígitos)</small></label>
+        <input type="text" name="document" value="{{ v.document }}" required inputmode="numeric" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+      <div class="form-group"><label>Teléfono * <small class="muted">(10 dígitos)</small></label>
+        <input type="text" name="phone" value="{{ v.phone }}" required inputmode="numeric" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+      <div class="form-group"><label>Fecha de nacimiento * <small class="muted">(mayor de 18 años)</small></label>
+        <input type="date" name="birth_date" value="{{ v.birth_date }}" required></div>
+      <div class="form-group"><label>Dirección</label><input type="text" name="address" value="{{ v.address }}"></div>
+      <div class="form-group"><label>Rol</label>
+        <select name="role">
+          {% for clave, nombre in roles.items %}<option value="{{ clave }}" {% if v.role == clave %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+        </select></div>
+      <div class="form-group"><label>Nueva contraseña <small class="muted">(déjala vacía para no cambiarla)</small></label>
+        <input type="password" name="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin:14px 0">
+      <input type="checkbox" name="is_active" id="chkActivo" style="width:auto;margin:0" {% if v.is_active %}checked{% endif %}>
+      <label for="chkActivo" style="text-transform:none;letter-spacing:0;font-size:14px;margin:0;font-weight:400">Cuenta habilitada (puede iniciar sesión)</label>
+    </div>
+    <div class="actions" style="margin-top:20px">
+      <button class="btn" type="submit"><i class="fas fa-save"></i> Guardar cambios</button>
+      <a class="btn outline" href="{% url 'usuarios_lista' %}">Cancelar</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

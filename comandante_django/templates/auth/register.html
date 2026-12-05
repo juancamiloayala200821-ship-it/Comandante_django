@@ -1,0 +1,82 @@
+{% extends 'layouts/auth.html' %}
+{% block title %}Registro{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block subtitle %}Crear nueva cuenta{% endblock %}
+{% block content %}
+<div class="panel">
+  <h1><i class="fas fa-user-plus" style="color:var(--gold);margin-right:8px"></i>DATOS PERSONALES</h1>
+  <form method="post" id="registerForm">
+    {% csrf_token %}
+    <div class="form-row two">
+      <div class="form-group">
+        <label>Nombre completo *</label>
+        <input type="text" name="name" required placeholder="Solo letras" oninput="soloLetras(this)">
+      </div>
+      <div class="form-group">
+        <label>Correo electrónico *</label>
+        <input type="email" name="email" required placeholder="tu@correo.com">
+      </div>
+      <div class="form-group">
+        <label>Número de documento * <small class="muted">(6 a 10 dígitos)</small></label>
+        <input type="text" name="document" id="inputDoc" required placeholder="Ej: 1234567890"
+               inputmode="numeric" maxlength="10" oninput="soloNumeros(this, 10)">
+      </div>
+      <div class="form-group">
+        <label>Teléfono * <small class="muted">(10 dígitos)</small></label>
+        <input type="text" name="phone" id="inputTel" required placeholder="Ej: 3001234567"
+               inputmode="numeric" maxlength="10" oninput="soloNumeros(this, 10)">
+      </div>
+      <div class="form-group">
+        <label>Fecha de nacimiento * <small class="muted">(mayor de 18 años)</small></label>
+        <input type="date" name="birth_date" required>
+      </div>
+      <div class="form-group">
+        <label>Tipo de cuenta</label>
+        <select name="role" id="roleSelect">
+          <option value="client">Cliente</option>
+          <option value="employee">Empleado</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Contraseña * <small class="muted">(mínimo 8 caracteres)</small></label>
+        <input type="password" name="password" required minlength="8" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label>Confirmar contraseña *</label>
+        <input type="password" name="password_confirm" required minlength="8" placeholder="••••••••">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Dirección</label>
+      <input type="text" name="address" placeholder="Calle 45 # 12-34, Bogotá">
+    </div>
+    <div class="form-group" id="adminCodeBox" style="display:none">
+      <label>🔐 Código de administrador</label>
+      <input type="password" name="admin_code" placeholder="Código de autorización">
+    </div>
+    <button type="submit" class="btn full" style="margin-top:8px">
+      <i class="fas fa-user-check"></i> CREAR CUENTA
+    </button>
+  </form>
+  <p class="muted" style="margin-top:16px;text-align:center;font-size:12px">
+    ¿Ya tienes cuenta? <a href="{% url 'login' %}" style="color:var(--gold)">Iniciar sesión</a>
+  </p>
+</div>
+{% endblock %}
+{% block extra %}
+<script>
+function soloLetras(i){ i.value = i.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]/g, ''); }
+function soloNumeros(i, max){ i.value = i.value.replace(/[^0-9]/g, '').slice(0, max); }
+
+document.getElementById('roleSelect').addEventListener('change', function () {
+  document.getElementById('adminCodeBox').style.display = this.value === 'admin' ? 'block' : 'none';
+});
+
+document.getElementById('registerForm').addEventListener('submit', function (e) {
+  if (this.password.value !== this.password_confirm.value) {
+    e.preventDefault(); alert('Las contraseñas no coinciden.');
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Registrar Venta{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div><div class="page-title"><i class="fas fa-cash-register"></i> Registrar Venta</div></div>
+  <a class="btn outline" href="{% url 'ventas_lista' %}"><i class="fas fa-arrow-left"></i> Ver ventas</a>
+</div>
+
+<form method="post" action="{% url 'venta_registrar' %}" id="ventaForm">
+  {% csrf_token %}
+  <div class="grid two" style="gap:22px;margin-bottom:22px">
+    <div class="panel">
+      <div class="panel-header"><span class="card-title">📋 Datos de la Venta</span></div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label>Cliente (opcional)</label>
+          <select name="client_id">
+            <option value="">— Sin cliente registrado —</option>
+            {% for c in clientes %}<option value="{{ c.id }}">{{ c.name }} · Doc: {{ c.document|default:"" }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Método de pago</label>
+          <select name="payment_method">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Tarjeta">Tarjeta débito/crédito</option>
+            <option value="Transferencia">Transferencia</option>
+            <option value="Nequi">Nequi / Daviplata</option>
+          </select>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:10px;background:#eaf5fc">
+          <div class="between">
+            <span class="muted">Total a cobrar</span>
+            <span id="resumenTotal" style="font-family:'Bebas Neue';font-size:28px;color:var(--gold)">$0</span>
+          </div>
+        </div>
+        <button type="submit" class="btn full" style="margin-top:16px"><i class="fas fa-check-circle"></i> Registrar Venta</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><span class="card-title">🔧 Agregar Productos</span></div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label>Buscar producto</label>
+          <input type="text" id="buscarProd" placeholder="Escribe nombre o código..." autocomplete="off">
+        </div>
+        <div style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius)">
+          {% for p in productos %}
+          <div class="prod-row" data-id="{{ p.id }}" data-name="{{ p.name }}" data-code="{{ p.code }}" data-price="{{ p.sale_price|floatformat:0 }}" data-stock="{{ p.stock }}"
+               style="padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer">
+            <div style="font-weight:700;font-size:13px">{{ p.name }}</div>
+            <div style="font-size:11px;color:var(--muted)">{{ p.code }} · Stock: {{ p.stock }} · ${{ p.sale_price|floatformat:"0g" }}</div>
+          </div>
+          {% empty %}
+          <div class="empty muted">No hay productos con stock.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><span class="card-title">🛒 Productos en esta Venta</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Producto</th><th>Código</th><th>Precio Unit.</th><th>Cantidad</th><th>Subtotal</th><th></th></tr></thead>
+        <tbody id="itemsTabla"><tr><td colspan="6" class="empty muted">Selecciona productos del listado.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block extra %}
+<script>
+const items = {};
+const fmt = n => '$' + Math.round(n).toLocaleString('es-CO');
+
+document.getElementById('buscarProd').addEventListener('input', function () {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.prod-row').forEach(r => {
+    r.style.display = (r.dataset.name.toLowerCase().includes(q) || r.dataset.code.toLowerCase().includes(q)) ? '' : 'none';
+  });
+});
+
+document.querySelectorAll('.prod-row').forEach(r => r.addEventListener('click', () => agregar(r.dataset)));
+
+function agregar(d) {
+  const it = items[d.id];
+  if (it) {
+    if (it.qty + 1 > it.stock) { alert('Stock máximo para "' + d.name + '": ' + d.stock); return; }
+    it.qty++;
+  } else {
+    items[d.id] = { id: d.id, name: d.name, code: d.code, price: parseFloat(d.price), stock: parseInt(d.stock), qty: 1 };
+  }
+  render();
+}
+
+function render() {
+  const tbody = document.getElementById('itemsTabla');
+  const ids = Object.keys(items);
+  if (!ids.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty muted">Selecciona productos del listado.</td></tr>';
+    document.getElementById('resumenTotal').textContent = '$0';
+    return;
+  }
+  tbody.innerHTML = ids.map(id => {
+    const it = items[id];
+    return '<tr>' +
+      '<td style="font-weight:600">' + it.name + '</td>' +
+      '<td class="mono muted">' + it.code + '</td>' +
+      '<td><input type="number" name="unit_price" value="' + it.price + '" min="1" style="max-width:110px" onchange="items[\'' + id + '\'].price=parseFloat(this.value)||0;render()">' +
+      '<input type="hidden" name="product_id" value="' + id + '"></td>' +
+      '<td><input type="number" name="quantity" value="' + it.qty + '" min="1" max="' + it.stock + '" style="max-width:80px" onchange="cantidad(\'' + id + '\', parseInt(this.value)||1)"></td>' +
+      '<td style="color:var(--gold);font-family:\'Bebas Neue\';font-size:16px">' + fmt(it.price * it.qty) + '</td>' +
+      '<td><button type="button" class="btn small danger" onclick="quitar(\'' + id + '\')"><i class="fas fa-trash"></i></button></td>' +
+      '</tr>';
+  }).join('');
+  const total = ids.reduce((s, id) => s + items[id].price * items[id].qty, 0);
+  document.getElementById('resumenTotal').textContent = fmt(total);
+}
+
+function cantidad(id, v) {
+  if (v < 1) v = 1;
+  if (v > items[id].stock) { alert('Stock máximo: ' + items[id].stock); v = items[id].stock; }
+  items[id].qty = v; render();
+}
+function quitar(id) { delete items[id]; render(); }
+
+document.getElementById('ventaForm').addEventListener('submit', function (e) {
+  if (!Object.keys(items).length) { e.preventDefault(); alert('Debes agregar al menos un producto.'); }
+});
+</script>
+{% endblock %}

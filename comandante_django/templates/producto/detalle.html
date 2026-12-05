@@ -1,0 +1,59 @@
+{% extends 'layouts/public.html' %}
+{% block title %}{{ producto.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'catalogo' %}" class="muted" style="font-size:13px;display:inline-block;margin-bottom:16px"><i class="fas fa-arrow-left"></i> Volver a productos</a>
+
+<div class="grid two" style="gap:28px;align-items:start">
+  <div class="panel" style="padding:0;overflow:hidden">
+    <div style="width:100%;height:320px;background:#eaf5fc;display:flex;align-items:center;justify-content:center;font-size:100px;color:var(--muted)">
+      {% if producto.photo %}<img src="{{ producto.photo_url }}" alt="{{ producto.name }}" style="width:100%;height:100%;object-fit:cover">{% else %}🔧{% endif %}
+    </div>
+  </div>
+
+  <div>
+    <span class="badge gold">{{ producto.categoria.name }}</span>
+    <h1 style="font-family:'Bebas Neue';font-size:34px;margin:12px 0 6px">{{ producto.name }}</h1>
+    <p class="muted mono" style="font-size:13px">Código: {{ producto.code }}</p>
+    <div style="font-family:'Bebas Neue';font-size:40px;color:var(--gold);margin:16px 0">${{ producto.sale_price|floatformat:"0g" }}</div>
+    <div class="muted" id="usdEq" data-precio="{{ producto.sale_price|floatformat:0 }}" style="margin:-8px 0 14px;font-size:13px"></div>
+    <script>
+    fetch('{% url "api_dolar" %}').then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+      const usd = parseFloat(document.getElementById('usdEq').dataset.precio) / d.pesos_por_dolar;
+      document.getElementById('usdEq').textContent = '≈ US$ ' + usd.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }).catch(() => {});
+    </script>
+    <p style="margin-bottom:14px"><span class="stock {% if producto.stock_bajo %}low{% endif %}">Stock disponible: {{ producto.stock }} uds</span></p>
+    <p class="muted" style="line-height:1.7;margin-bottom:18px">{{ producto.short_description|default:"" }}</p>
+
+    {% if producto.colors_available %}<div style="margin-bottom:8px"><strong style="font-size:13px">🎨 Colores:</strong> <span class="muted">{{ producto.colors_available }}</span></div>{% endif %}
+    {% if producto.materials %}<div style="margin-bottom:8px"><strong style="font-size:13px">🔩 Materiales:</strong> <span class="muted">{{ producto.materials }}</span></div>{% endif %}
+    <div style="margin-bottom:18px"><strong style="font-size:13px">🚚 Proveedor:</strong> <span class="muted">{{ producto.proveedor.name }}</span></div>
+
+    <div class="actions" style="margin-top:10px">
+      {% if not user.is_authenticated %}
+        <a class="btn" href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Inicia sesión para comprar</a>
+      {% elif user.es_cliente %}
+        <form method="post" action="{% url 'carrito_agregar' %}" style="display:flex;gap:8px;align-items:center">
+          {% csrf_token %}
+          <input type="hidden" name="product_id" value="{{ producto.id }}">
+          <input type="number" name="quantity" value="1" min="1" max="{{ producto.stock }}" style="max-width:80px">
+          <button class="btn" type="submit"><i class="fas fa-cart-plus"></i> Agregar al carrito</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if producto.description %}
+<div class="panel" style="margin-top:30px">
+  <div class="panel-header"><span class="card-title">📄 Descripción</span></div>
+  <div class="panel-body"><p class="muted" style="line-height:1.8">{{ producto.description }}</p></div>
+</div>
+{% endif %}
+{% if producto.usage_description %}
+<div class="panel" style="margin-top:20px">
+  <div class="panel-header"><span class="card-title">🔧 ¿Para qué sirve?</span></div>
+  <div class="panel-body"><p class="muted" style="line-height:1.8">{{ producto.usage_description }}</p></div>
+</div>
+{% endif %}
+{% endblock %}

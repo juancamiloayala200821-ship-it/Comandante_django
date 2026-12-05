@@ -1,0 +1,68 @@
+{% extends 'layouts/admin.html' %}
+{% block title %}Usuarios{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-users"></i> Usuarios</div>
+    <div class="page-sub">Habilita, deshabilita y actualiza los datos de las cuentas · {{ usuarios|length }} resultado(s)</div>
+  </div>
+</div>
+
+<div class="panel"><div class="panel-body">
+  <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+    <div class="form-group" style="margin:0;flex:1;min-width:200px"><label style="font-size:11px">Buscar</label>
+      <input type="text" name="q" value="{{ f.q }}" placeholder="Nombre, correo o documento"></div>
+    <div class="form-group" style="margin:0"><label style="font-size:11px">Rol</label>
+      <select name="rol"><option value="">Todos</option>
+        {% for clave, nombre in roles.items %}<option value="{{ clave }}" {% if f.rol == clave %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+      </select></div>
+    <div class="form-group" style="margin:0"><label style="font-size:11px">Estado</label>
+      <select name="estado">
+        <option value="">Todos</option>
+        <option value="activo" {% if f.estado == 'activo' %}selected{% endif %}>Habilitados</option>
+        <option value="inactivo" {% if f.estado == 'inactivo' %}selected{% endif %}>Deshabilitados</option>
+      </select></div>
+    <button class="btn small" type="submit"><i class="fas fa-filter"></i> Filtrar</button>
+    <a class="btn small outline" href="{% url 'usuarios_lista' %}">Limpiar</a>
+  </form>
+</div></div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nombre</th><th>Correo</th><th>Documento</th><th>Teléfono</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td style="font-weight:600">{{ u.name }}{% if u.id == user.id %} <span class="muted" style="font-size:11px">(tú)</span>{% endif %}</td>
+          <td>{{ u.email }}</td>
+          <td class="mono muted">{{ u.document|default:"—" }}</td>
+          <td>{{ u.phone|default:"—" }}</td>
+          <td><span class="badge {% if u.rol.name == 'admin' %}badge-gold{% elif u.rol.name == 'employee' %}badge-info{% else %}badge-warning{% endif %}">{{ u.rol.display_name }}</span></td>
+          <td>{% if u.is_active %}<span class="badge badge-success">Habilitado</span>{% else %}<span class="badge badge-danger">Deshabilitado</span>{% endif %}</td>
+          <td>
+            <div class="actions">
+              <a class="btn small outline" href="{% url 'usuario_editar' u.id %}"><i class="fas fa-edit"></i> Editar</a>
+              {% if u.id != user.id %}
+              <form method="post" action="{% url 'usuario_estado' u.id %}" style="display:inline"
+                    onsubmit="return confirm('{% if u.is_active %}¿Deshabilitar a {{ u.name|escapejs }}? No podrá iniciar sesión.{% else %}¿Habilitar a {{ u.name|escapejs }}?{% endif %}')">
+                {% csrf_token %}
+                <input type="hidden" name="volver" value="{{ request.get_full_path }}">
+                {% if u.is_active %}
+                  <button class="btn small danger" type="submit"><i class="fas fa-user-slash"></i> Deshabilitar</button>
+                {% else %}
+                  <button class="btn small" type="submit"><i class="fas fa-user-check"></i> Habilitar</button>
+                {% endif %}
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty muted">No se encontraron usuarios.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

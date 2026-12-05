@@ -1,0 +1,46 @@
+{% extends 'layouts/public.html' %}
+{% block title %}Mis Compras{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-receipt"></i> Mis Compras</div>
+    <div class="page-sub">Historial de todas tus compras en El Comandante</div>
+  </div>
+  <a class="btn outline" href="{% url 'catalogo' %}"><i class="fas fa-store"></i> Seguir comprando</a>
+</div>
+
+{% for v in compras %}
+<div class="panel" style="margin-bottom:18px">
+  <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center">
+    <span class="card-title mono" style="color:var(--gold)">{{ v.invoice_number }}</span>
+    <span class="badge badge-success">{{ v.status }}</span>
+  </div>
+  <div class="panel-body">
+    <div class="between" style="margin-bottom:10px;flex-wrap:wrap;gap:10px">
+      <span class="muted">📅 {{ v.sale_date|date:"Y-m-d" }} · {{ v.sale_time|time:"H:i" }}</span>
+      <span class="muted">💳 {{ v.payment_method }}</span>
+      <span style="color:var(--gold);font-family:'Bebas Neue';font-size:20px">Total: ${{ v.total|floatformat:"0g" }}</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio Unit.</th><th>Subtotal</th></tr></thead>
+        <tbody>
+          {% for d in v.detalles.all %}
+          <tr>
+            <td>{{ d.producto.name }}</td>
+            <td>{{ d.quantity }}</td>
+            <td>${{ d.unit_price|floatformat:"0g" }}</td>
+            <td style="color:var(--gold)">${{ d.total|floatformat:"0g" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="panel"><div class="panel-body">
+  <p class="muted empty">Aún no tienes compras registradas. <a href="{% url 'catalogo' %}" style="color:var(--gold)">Explora el catálogo</a>.</p>
+</div></div>
+{% endfor %}
+{% endblock %}

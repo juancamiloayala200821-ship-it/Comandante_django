@@ -1,0 +1,52 @@
+{% extends layout %}
+{% block title %}Mi perfil{% endblock %}
+{% block content %}
+<div class="topbar-inner">
+  <div>
+    <div class="page-title"><i class="fas fa-user-edit"></i> Mi perfil</div>
+    <div class="page-sub">{{ user.rol.display_name }} · Actualiza tus datos personales</div>
+  </div>
+</div>
+
+<div class="grid two" style="gap:22px;align-items:start">
+  <div class="panel">
+    <div class="panel-header"><span class="card-title">📝 Datos personales</span></div>
+    <div class="panel-body">
+      <form method="post" action="{% url 'perfil' %}">
+        {% csrf_token %}
+        <div class="form-group"><label>Nombre completo *</label>
+          <input type="text" name="name" value="{{ v.name }}" required oninput="this.value=this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]/g,'')"></div>
+        <div class="form-group"><label>Correo electrónico *</label>
+          <input type="email" name="email" value="{{ v.email }}" required></div>
+        <div class="form-row two">
+          <div class="form-group"><label>Documento * <small class="muted">(6 a 10 dígitos)</small></label>
+            <input type="text" name="document" value="{{ v.document }}" required inputmode="numeric" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+          <div class="form-group"><label>Teléfono * <small class="muted">(10 dígitos)</small></label>
+            <input type="text" name="phone" value="{{ v.phone }}" required inputmode="numeric" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+        </div>
+        <div class="form-group"><label>Fecha de nacimiento * <small class="muted">(mayor de 18 años)</small></label>
+          <input type="date" name="birth_date" value="{{ v.birth_date }}" required></div>
+        <div class="form-group"><label>Dirección</label>
+          <input type="text" name="address" value="{{ v.address }}" placeholder="Calle 45 # 12-34, Bogotá"></div>
+        <p class="muted" style="font-size:12px;margin:6px 0 14px">Tu rol ({{ user.rol.display_name }}) solo lo puede cambiar un administrador.</p>
+        <button class="btn" type="submit"><i class="fas fa-save"></i> Guardar cambios</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><span class="card-title">🔒 Cambiar contraseña</span></div>
+    <div class="panel-body">
+      <form method="post" action="{% url 'perfil_contrasena' %}">
+        {% csrf_token %}
+        <div class="form-group"><label>Contraseña actual</label><input type="password" name="actual" required autocomplete="current-password"></div>
+        <div class="form-group"><label>Nueva contraseña <small class="muted">(mínimo 8 caracteres)</small></label>
+          <input type="password" name="nueva" required minlength="8" autocomplete="new-password"></div>
+        <div class="form-group"><label>Confirmar nueva contraseña</label>
+          <input type="password" name="confirmar" required minlength="8" autocomplete="new-password"></div>
+        <button class="btn" type="submit"><i class="fas fa-key"></i> Cambiar contraseña</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
